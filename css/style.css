@@ -1,11 +1,5 @@
 /* ===== FONTS ===== */
 @font-face {
-  font-family: 'Astroz';
-  font-display: swap;
-  src: url("../assets/astroz/Astroz Trial.ttf") format("truetype");
-}
-
-@font-face {
   font-family: 'Playfair';
   font-display: swap;
   src: url("../assets/playfair-display/PlayfairDisplay-Regular.ttf") format("truetype");
@@ -162,3 +156,24 @@ em { font-family: 'Playfair', Georgia, serif; font-weight: 400; }
 .contact-links { display: flex; flex-wrap: wrap; gap: 16px 40px; margin-top: 28px; }
 .contact-links a { display: inline-flex; align-items: center; min-height: 44px; font: clamp(28px, 5vw, 72px)/1.2 monospace; letter-spacing: -.06em; text-decoration: none; color: var(--ink); }
 .contact-links a:hover, .contact-links a:focus-visible { color: var(--accent); }
+
+/* Company details remain readable on narrow screens. */
+.site-footer p { display: flex; flex-wrap: wrap; gap: 2px 20px; }
+.site-footer p span { white-space: nowrap; }
+
+/* Standalone legal documents: regular scrolling, no animation libraries. */
+.legal-page { overflow-x: hidden; }
+.legal-content { max-width: 860px; margin: 0 auto; padding: 100px var(--gutter) 64px; }
+.legal-content h1 { font-size: clamp(30px, 5vw, 52px); margin-bottom: 24px; }
+.legal-content h2 { font-size: 20px; margin: 32px 0 12px; }
+.legal-content p, .legal-content li { font-size: 16px; line-height: 1.65; color: var(--muted); overflow-wrap: anywhere; }
+.legal-content p + p { margin-top: 12px; }
+.legal-content ul { padding-left: 22px; }
+.legal-content a { text-underline-offset: 4px; }
+.legal-draft { border-left: 2px solid var(--accent); padding-left: 16px; margin-bottom: 28px; }
+
+.site-footer .legal-link { display: inline-flex; align-items: center; min-height: 28px; pointer-events: auto; text-underline-offset: 4px; }
+@media (max-width: 600px) {
+  .site-footer { bottom: 14px; font-size: 9px; letter-spacing: .08em; }
+  .site-footer p { column-gap: 12px; }
+}

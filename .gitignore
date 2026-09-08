@@ -12,3 +12,9 @@ node_modules/
 !.env.example
 *.pem
 *.key
+
+# Legal drafts awaiting the owner’s actual details
+.legal-drafts/
+
+# Unused personal-use font copies, not for publication
+.font-backup/
