@@ -1,0 +1,14 @@
+# Local system and editor files
+.DS_Store
+.vscode/
+
+# Local rollback copies
+.ascii-backup/
+
+# Dependencies and local secrets
+node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
