@@ -37,7 +37,11 @@ function setup() {
   ctx = offscreen.getContext('2d', { willReadFrequently: true });
   resizeAsciiGrid();
 
-  video = createVideo(['assets/test.webm', 'assets/test.MOV']);
+  // Small/touch screens decode a lightweight copy; the ASCII rendering stays the same.
+  const useLightVideo = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+  video = createVideo(useLightVideo
+    ? ['assets/test-mobile.mp4', 'assets/test.webm', 'assets/test.MOV']
+    : ['assets/test.webm', 'assets/test.MOV']);
   video.hide();
   const media = video.elt;
   media.muted = true;
