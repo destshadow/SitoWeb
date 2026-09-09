@@ -36,7 +36,9 @@ window.addEventListener('load', () => {
           duration: { min: 0.15, max: 0.4 },
           delay: 0.4
         },
-        end: () => '+=' + document.querySelector('.horizontal').clientWidth * (sections.length - 1),
+        // 100svh may be shorter than the visible viewport when mobile browser bars hide.
+        // Keep the final panel reachable even if the document ends before that distance.
+        end: () => 'clamp(top+=' + document.querySelector('.horizontal').clientWidth * (sections.length - 1) + ' top)',
         invalidateOnRefresh: true
       }
     });
@@ -54,6 +56,8 @@ window.addEventListener('load', () => {
     // Tabbing to a panel must also bring it into the visible viewport.
     const track = document.querySelector('.horizontal');
     const revealFocusedSection = event => {
+      // A tap/click must not snap the page back while the user is scrolling.
+      if (!event.target.matches(':focus-visible')) return;
       const index = sections.indexOf(event.target.closest('.section'));
       if (index < 0) return;
       track.scrollLeft = 0;

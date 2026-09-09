@@ -135,10 +135,15 @@ function checkPagesAndScroll() {
   };
   vm.runInNewContext(read('gsap.js'), context);
   assert.equal(config.scrollTrigger.snap.snapTo, 0.2);
-  assert.equal(config.scrollTrigger.end(), '+=6000');
+  assert.equal(config.scrollTrigger.end(), 'clamp(top+=6000 top)');
+  track.clientWidth = 390;
+  assert.equal(config.scrollTrigger.end(), 'clamp(top+=1950 top)');
+  track.clientWidth = 1200;
   assert.equal(tweens[0].duration, 5);
   assert.equal(tweens[1].duration, 1);
-  handlers.focusin({ target: { closest: () => sections[5] } });
+  handlers.focusin({ target: { matches: () => false, closest: () => sections[4] } });
+  assert.equal(scrollTop, undefined); // Tapping a panel must not force a snap.
+  handlers.focusin({ target: { matches: () => true, closest: () => sections[5] } });
   assert.equal(scrollTop, 6000);
   assert.equal(track.scrollLeft, 0);
   assert(completed);
