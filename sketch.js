@@ -37,18 +37,15 @@ function setup() {
   ctx = offscreen.getContext('2d', { willReadFrequently: true });
   resizeAsciiGrid();
 
-  // Small/touch screens decode a lightweight copy; the ASCII rendering stays the same.
-  const useLightVideo = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
-  video = createVideo(useLightVideo
-    ? ['assets/test-mobile.mp4', 'assets/test.webm', 'assets/test.MOV']
-    : ['assets/test.webm', 'assets/test.MOV']);
+  // The bounded ASCII grid does not need the full-resolution video on desktop either.
+  video = createVideo(['assets/test-mobile.mp4', 'assets/test.webm', 'assets/test.MOV']);
   video.hide();
   const media = video.elt;
   media.muted = true;
   media.playsInline = true;
   media.loop = true;
   media.playbackRate = 0.6;
-  media.preload = 'metadata';
+  media.preload = 'auto';
   media.addEventListener('loadeddata', syncAsciiPlayback);
   media.addEventListener('error', stopAsciiPlayback);
 

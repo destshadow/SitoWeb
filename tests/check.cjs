@@ -108,7 +108,7 @@ function checkPagesAndScroll() {
       if (ref.startsWith('#')) assert(ids(html).includes(ref.slice(1)));
       else if (!ref.includes(':')) assert(fs.existsSync(path.join(root, ref)), ref);
     }
-    assert(html.includes('mailto:angelomaxmarano@gmail.com'));
+    assert(html.includes('mailto:marano@mofics.com'));
     assert(html.includes('https://www.instagram.com/mofics_security/'));
     for (const [, ref] of html.matchAll(/aria-labelledby="([^"]+)"/g)) assert(ids(html).includes(ref));
   }
