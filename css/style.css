@@ -176,4 +176,12 @@ em { font-family: 'Playfair', Georgia, serif; font-weight: 400; }
 @media (max-width: 600px) {
   .site-footer { bottom: 14px; font-size: 9px; letter-spacing: .08em; }
   .site-footer p { column-gap: 12px; }
+  @supports (height: 100svh) {
+    /* Match the panels' stable height as mobile browser bars appear/disappear. */
+    .site-footer {
+      top: calc(100svh - 14px - env(safe-area-inset-bottom, 0px));
+      bottom: auto;
+      transform: translateY(-100%);
+    }
+  }
 }
