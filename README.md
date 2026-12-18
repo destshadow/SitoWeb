@@ -21,9 +21,10 @@ Aprire `http://127.0.0.1:8000/` oppure usare Live Server da VS Code.
 - `css/style.css`: layout, font e stili condivisi.
 - `sketch.js`: video ASCII, griglia adattiva e gestione della riproduzione.
 - `gsap.js`: scorrimento, glitch e navigazione da tastiera.
-- `assets/`: video e font locali.
+- `assets/`: video e font locali (WOFF2, con TTF come riserva).
 
-Le librerie p5.js e GSAP sono incluse localmente. Non è necessario un build.
+GSAP è incluso localmente; il video ASCII usa solo API native del browser.
+Non è necessario un build.
 
 ## Verifiche
 

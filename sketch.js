@@ -19,9 +19,10 @@ let asciiRows = [];
 let asciiMotion;
 let playbackAttempt = 0;
 
+// Deferred scripts run before DOMContentLoaded, so this listener always fires.
+document.addEventListener?.('DOMContentLoaded', setup);
+
 function setup() {
-  noCanvas();
-  noLoop(); // The video now drives updates instead of p5's continuous draw loop.
   asciiMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   asciiContainer = document.getElementById('ascii-container');
   asciiLayers = ['big-ascii', 'big-ascii-ghost-red', 'big-ascii-ghost-blue'].map((id, i) => {
@@ -38,16 +39,26 @@ function setup() {
   resizeAsciiGrid();
 
   // The bounded ASCII grid does not need the full-resolution video on desktop either.
-  video = createVideo(['assets/test-mobile.mp4', 'assets/test.webm', 'assets/test.MOV']);
-  video.hide();
-  const media = video.elt;
-  media.muted = true;
-  media.playsInline = true;
-  media.loop = true;
-  media.playbackRate = 0.6;
-  media.preload = 'auto';
-  media.addEventListener('loadeddata', syncAsciiPlayback);
-  media.addEventListener('error', stopAsciiPlayback);
+  // A native hidden <video> only feeds the canvas: no drawing library is needed.
+  video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.loop = true;
+  video.preload = 'auto';
+  video.hidden = true;
+  video.setAttribute('aria-hidden', 'true');
+  for (const [src, type] of [['assets/test-mobile.mp4', 'video/mp4'], ['assets/test.webm', 'video/webm']]) {
+    const source = document.createElement('source');
+    source.src = src;
+    source.type = type;
+    video.appendChild(source);
+  }
+  // defaultPlaybackRate survives source loading; playbackRate alone is reset.
+  video.defaultPlaybackRate = video.playbackRate = 0.6;
+  video.addEventListener('loadeddata', syncAsciiPlayback);
+  // With <source> children, errors are reported on the last source, not the video.
+  video.lastElementChild.addEventListener('error', stopAsciiPlayback);
+  document.body.appendChild(video);
 
   new ResizeObserver(resizeAsciiGrid).observe(asciiContainer);
   new IntersectionObserver(([entry]) => {
@@ -91,7 +102,7 @@ function resizeAsciiGrid() {
 
 function syncAsciiPlayback() {
   const visible = asciiVisible && !document.hidden;
-  if (!visible || asciiMotion.matches || video.elt.error) {
+  if (!visible || asciiMotion.matches || video.error) {
     stopAsciiPlayback();
     if (visible && asciiMotion.matches) renderAscii();
     return;
@@ -101,7 +112,7 @@ function syncAsciiPlayback() {
   lastAsciiFrame = -Infinity;
   lastMediaTime = -1;
   const attempt = ++playbackAttempt;
-  video.elt.play().then(() => {
+  video.play().then(() => {
     if (attempt === playbackAttempt && asciiRunning) scheduleAsciiFrame();
   }).catch(() => {
     // Do not let an old rejected play() cancel a newer playback attempt.
@@ -112,9 +123,9 @@ function syncAsciiPlayback() {
 function stopAsciiPlayback() {
   playbackAttempt++;
   asciiRunning = false;
-  video.elt.pause();
+  video.pause();
   if (asciiCallback !== null) {
-    if (video.elt.requestVideoFrameCallback) video.elt.cancelVideoFrameCallback(asciiCallback);
+    if (video.requestVideoFrameCallback) video.cancelVideoFrameCallback(asciiCallback);
     else cancelAnimationFrame(asciiCallback);
     asciiCallback = null;
   }
@@ -122,16 +133,16 @@ function stopAsciiPlayback() {
 
 function scheduleAsciiFrame() {
   if (!asciiRunning || asciiCallback !== null) return;
-  asciiCallback = video.elt.requestVideoFrameCallback
-    ? video.elt.requestVideoFrameCallback(updateAsciiFrame)
+  asciiCallback = video.requestVideoFrameCallback
+    ? video.requestVideoFrameCallback(updateAsciiFrame)
     : requestAnimationFrame(updateAsciiFrame);
 }
 
 function updateAsciiFrame(now, metadata) {
   asciiCallback = null;
   if (!asciiRunning) return;
-  const mediaTime = metadata ? metadata.mediaTime : video.elt.currentTime;
-  if (video.elt.readyState >= 2 && now - lastAsciiFrame >= 1000 / ASCII_FPS && mediaTime !== lastMediaTime) {
+  const mediaTime = metadata ? metadata.mediaTime : video.currentTime;
+  if (video.readyState >= 2 && now - lastAsciiFrame >= 1000 / ASCII_FPS && mediaTime !== lastMediaTime) {
     if (renderAscii()) {
       lastAsciiFrame = now;
       lastMediaTime = mediaTime;
@@ -141,7 +152,7 @@ function updateAsciiFrame(now, metadata) {
 }
 
 function renderAscii() {
-  const media = video.elt;
+  const media = video;
   if (media.readyState < 2 || !media.videoWidth || !media.videoHeight ||
       !asciiContainer.clientWidth || !asciiContainer.clientHeight) return false;
   // Cover the section without stretching the source video on narrow screens.

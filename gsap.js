@@ -1,4 +1,4 @@
-// p5 creates the ASCII layers in setup(), after DOMContentLoaded.
+// sketch.js creates the ASCII layers on DOMContentLoaded.
 document.addEventListener('ascii-ready', () => {
   if (!window.gsap) return;
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {

@@ -18,7 +18,7 @@ async function checkAscii(useVideoCallback) {
     ...(useVideoCallback ? { requestVideoFrameCallback: request, cancelVideoFrameCallback: cancel } : {})
   };
   const context = vm.createContext({
-    assert, document: { hidden: false }, requestAnimationFrame: request, cancelAnimationFrame: cancel,
+    assert, document: { hidden: false, addEventListener() {} }, requestAnimationFrame: request, cancelAnimationFrame: cancel,
     getComputedStyle: () => ({ fontFamily: 'monospace' }),
     testVideo: video,
     testContext: {
@@ -33,7 +33,7 @@ async function checkAscii(useVideoCallback) {
     for (let sum = 0; sum <= 765; sum++) {
       assert.equal(CHARACTER_LOOKUP[sum], CHARS[Math.min(CHARS.length - 1, Math.floor(sum / 3 / 255 * CHARS.length))]);
     }
-    video = { elt: testVideo }; ctx = testContext;
+    video = testVideo; ctx = testContext;
     asciiMotion = { matches: false };
     asciiContainer = { clientWidth: 390, clientHeight: 844 };
     asciiLayers = Array.from({ length: 3 }, () => ({ style: {}, textContent: '' }));
