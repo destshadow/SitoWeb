@@ -15,7 +15,7 @@ async function checkAscii(useVideoCallback) {
   const video = {
     readyState: 2, videoWidth: 1920, videoHeight: 1080, currentTime: 0,
     play: () => play(), pause() {},
-    ...(useVideoCallback ? { requestVideoFrameCallback: request, cancelVideoFrameCallback: cancel } : {})
+    ...(useVideoCallback ? { requestVideoFrameCallback: () => assert.fail('Hidden video callbacks can stall') } : {})
   };
   const context = vm.createContext({
     assert, document: { hidden: false, addEventListener() {} }, requestAnimationFrame: request, cancelAnimationFrame: cancel,
@@ -34,7 +34,6 @@ async function checkAscii(useVideoCallback) {
       assert.equal(CHARACTER_LOOKUP[sum], CHARS[Math.min(CHARS.length - 1, Math.floor(sum / 3 / 255 * CHARS.length))]);
     }
     video = testVideo; ctx = testContext;
-    asciiMotion = { matches: false };
     asciiContainer = { clientWidth: 390, clientHeight: 844 };
     asciiLayers = Array.from({ length: 3 }, () => ({ style: {}, textContent: '' }));
     offscreen = { width: 2, height: 1 }; asciiRows = new Array(1);
@@ -57,7 +56,7 @@ async function checkAscii(useVideoCallback) {
     const [id, callback] = callbacks.entries().next().value;
     callbacks.delete(id);
     video.currentTime = time;
-    callback(now, useVideoCallback ? { mediaTime: time } : undefined);
+    callback(now);
   }
   frame(100, 0);
   const first = draws;
@@ -71,11 +70,11 @@ async function checkAscii(useVideoCallback) {
   run('document.hidden = false; syncAsciiPlayback();');
   await flush();
   assert.equal(callbacks.size, 1);
-  run('asciiMotion.matches = true; syncAsciiPlayback(); assert.equal(asciiRunning, false);');
+  run('asciiVisible = false; syncAsciiPlayback(); assert.equal(asciiRunning, false);');
   assert.equal(callbacks.size, 0);
   // Failed autoplay is stopped, then retried on the next interaction.
   play = () => Promise.reject(new Error('Autoplay denied'));
-  run('asciiMotion.matches = false; syncAsciiPlayback();');
+  run('asciiVisible = true; syncAsciiPlayback();');
   await flush();
   run('assert.equal(asciiRunning, false);');
   assert.equal(callbacks.size, 0);
@@ -156,5 +155,5 @@ function checkPagesAndScroll() {
   checkPagesAndScroll();
   await checkAscii(true);
   await checkAscii(false);
-  console.log('PASS: bilingual pages, assets, six-panel scroll, keyboard focus, ASCII mapping, resize, video/RAF scheduling, reduced motion, autoplay rejection/retry and async races.');
+  console.log('PASS: bilingual pages, assets, six-panel scroll, keyboard focus, ASCII mapping, resize, automatic playback, RAF scheduling, autoplay rejection/retry and async races.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

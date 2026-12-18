@@ -16,14 +16,12 @@ let lastAsciiFrame = -Infinity;
 let lastMediaTime = -1;
 let previousAscii = '';
 let asciiRows = [];
-let asciiMotion;
 let playbackAttempt = 0;
 
 // Deferred scripts run before DOMContentLoaded, so this listener always fires.
 document.addEventListener?.('DOMContentLoaded', setup);
 
 function setup() {
-  asciiMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   asciiContainer = document.getElementById('ascii-container');
   asciiLayers = ['big-ascii', 'big-ascii-ghost-red', 'big-ascii-ghost-blue'].map((id, i) => {
     const layer = document.createElement('div');
@@ -41,6 +39,7 @@ function setup() {
   // The bounded ASCII grid does not need the full-resolution video on desktop either.
   // A native hidden <video> only feeds the canvas: no drawing library is needed.
   video = document.createElement('video');
+  video.defaultMuted = true;
   video.muted = true;
   video.playsInline = true;
   video.loop = true;
@@ -66,10 +65,15 @@ function setup() {
     syncAsciiPlayback();
   }).observe(asciiContainer);
   document.addEventListener('visibilitychange', syncAsciiPlayback);
-  asciiMotion.addEventListener('change', syncAsciiPlayback);
+  video.addEventListener('pause', () => {
+    if (video.paused && asciiRunning) stopAsciiPlayback();
+  });
   // Retry a denied autoplay only after a real user interaction.
-  document.addEventListener('pointerdown', syncAsciiPlayback, { passive: true });
-  document.addEventListener('keydown', syncAsciiPlayback);
+  const retry = () => {
+    if (!asciiRunning) syncAsciiPlayback();
+  };
+  document.addEventListener('pointerdown', retry, { passive: true });
+  document.addEventListener('keydown', retry);
   window.addEventListener('pagehide', stopAsciiPlayback);
   window.addEventListener('pageshow', syncAsciiPlayback);
   document.dispatchEvent(new Event('ascii-ready'));
@@ -97,14 +101,14 @@ function resizeAsciiGrid() {
   asciiRows = new Array(offscreen.height);
   lastMediaTime = -1;
   previousAscii = '';
-  if (video && asciiMotion.matches && asciiVisible && !document.hidden) renderAscii();
+  // While stopped (e.g. autoplay denied), redraw the still frame at the new grid size.
+  if (video && !asciiRunning && asciiVisible && !document.hidden) renderAscii();
 }
 
 function syncAsciiPlayback() {
   const visible = asciiVisible && !document.hidden;
-  if (!visible || asciiMotion.matches || video.error) {
+  if (!visible || video.error) {
     stopAsciiPlayback();
-    if (visible && asciiMotion.matches) renderAscii();
     return;
   }
   if (asciiRunning) return;
@@ -116,7 +120,10 @@ function syncAsciiPlayback() {
     if (attempt === playbackAttempt && asciiRunning) scheduleAsciiFrame();
   }).catch(() => {
     // Do not let an old rejected play() cancel a newer playback attempt.
-    if (attempt === playbackAttempt) stopAsciiPlayback();
+    if (attempt === playbackAttempt) {
+      stopAsciiPlayback();
+      renderAscii();
+    }
   });
 }
 
@@ -125,23 +132,22 @@ function stopAsciiPlayback() {
   asciiRunning = false;
   video.pause();
   if (asciiCallback !== null) {
-    if (video.requestVideoFrameCallback) video.cancelVideoFrameCallback(asciiCallback);
-    else cancelAnimationFrame(asciiCallback);
+    cancelAnimationFrame(asciiCallback);
     asciiCallback = null;
   }
 }
 
 function scheduleAsciiFrame() {
   if (!asciiRunning || asciiCallback !== null) return;
-  asciiCallback = video.requestVideoFrameCallback
-    ? video.requestVideoFrameCallback(updateAsciiFrame)
-    : requestAnimationFrame(updateAsciiFrame);
+  // A hidden video may advance without submitting frames to the compositor.
+  // Refresh the visible text from the media clock, still capped at ASCII_FPS.
+  asciiCallback = requestAnimationFrame(updateAsciiFrame);
 }
 
-function updateAsciiFrame(now, metadata) {
+function updateAsciiFrame(now) {
   asciiCallback = null;
   if (!asciiRunning) return;
-  const mediaTime = metadata ? metadata.mediaTime : video.currentTime;
+  const mediaTime = video.currentTime;
   if (video.readyState >= 2 && now - lastAsciiFrame >= 1000 / ASCII_FPS && mediaTime !== lastMediaTime) {
     if (renderAscii()) {
       lastAsciiFrame = now;

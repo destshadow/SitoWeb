@@ -2,7 +2,8 @@
 
 Sito statico in italiano (`index.html`) e inglese (`en.html`), con stili e
 animazioni condivisi. Le sei sezioni scorrono orizzontalmente con GSAP;
-con la preferenza «riduci movimento» sono disposte verticalmente e l’ASCII è statico.
+con la preferenza «riduci movimento» sono disposte verticalmente.
+Lo sfondo ASCII si avvia automaticamente senza audio in entrambe le modalità.
 
 ## Avvio locale
 
