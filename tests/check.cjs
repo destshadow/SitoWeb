@@ -109,7 +109,8 @@ function checkPagesAndScroll() {
       else if (!ref.includes(':')) assert(fs.existsSync(path.join(root, ref)), ref);
     }
     assert(html.includes('mailto:marano@mofics.com'));
-    assert(html.includes('https://www.instagram.com/mofics_security/'));
+    // The owner's profiles and repositories are private: no external links on the site.
+    assert(!/href="https?:/.test(html), 'external link found');
     for (const [, ref] of html.matchAll(/aria-labelledby="([^"]+)"/g)) assert(ids(html).includes(ref));
   }
   for (const [, ref] of read('css/style.css').matchAll(/url\("([^"]+)"\)/g)) {

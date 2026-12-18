@@ -106,7 +106,7 @@ a { color: inherit; }
 .research-heading { position: relative; z-index: 1; pointer-events: none; }
 .research-heading h2 { margin-top: 28px; font-size: clamp(48px, 8vw, 132px); line-height: 1; letter-spacing: -.055em; font-weight: 500; }
 em { font-family: 'Playfair', Georgia, serif; font-size-adjust: from-font; font-weight: 400; }
-#genetic-algo-canvas { position: absolute; inset: 0; }
+.research-heading h2 em { color: var(--accent); }
 /* ===== MISSION ===== */
 #mission { background: radial-gradient(ellipse at 95% 5%, #365650, transparent 65%), linear-gradient(125deg, #182b34, #152022); overflow-y: auto; }
 .content-section { overflow-y: auto; }
@@ -133,12 +133,9 @@ em { font-family: 'Playfair', Georgia, serif; font-size-adjust: from-font; font-
   .site-header { height: 52px; }
 }
 
-.research-use-case { max-width: 76ch; margin-top: 20px; padding-left: 18px; border-left: 2px solid var(--accent); color: var(--muted); font-size: clamp(14px, 1.15vw, 18px); line-height: 1.5; }
-.research-use-case strong { color: var(--ink); font-weight: 400; }
 @media (max-height: 700px) {
   .content-section .mission-description { margin-top: 16px; font-size: 15px; line-height: 1.5; }
   .content-section .mission-details { margin-top: 20px; padding-top: 12px; }
-  .research-use-case { margin-top: 14px; font-size: 14px; }
 }
 
 /* ===== LANGUAGE SWITCH ===== */
